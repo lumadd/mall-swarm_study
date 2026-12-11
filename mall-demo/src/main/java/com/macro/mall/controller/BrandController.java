@@ -3,8 +3,8 @@ package com.macro.mall.controller;
 import com.macro.mall.dto.CreateBrandRequest;
 import com.macro.mall.model.Brand;
 import com.macro.mall.service.BrandService;
-import jakarta.validation.constraints.Null;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,7 +44,9 @@ public class BrandController {
         }
         Brand brand = new Brand();
         brand.setName(request.getName());
-        brandService.save(brand);
+        if (brandService.save(brand) == 0) {
+            return ResponseEntity.badRequest().build();
+        }
         return ResponseEntity.ok(brand);
     }
 
@@ -65,14 +67,14 @@ public class BrandController {
     }
 
     @PostMapping("/delete/{id}")
-    public ResponseEntity<Void> deleteBrand(@PathVariable Long id) {
+    public ResponseEntity<String> deleteBrand(@PathVariable Long id) {
         Brand brand = brandService.getBrand(id);
         if (brand == null || brand.getId() == null) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("品牌不存在");
         }
         if (brandService.deleteBrand(id) == 0) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body("删除失败");
         }
-        return ResponseEntity.ok(null);
+        return ResponseEntity.ok("success");
     }
 }

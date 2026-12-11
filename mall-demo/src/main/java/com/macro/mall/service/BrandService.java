@@ -10,7 +10,7 @@ public interface BrandService {
 
     Brand getBrand(Long id);
 
-    void save(Brand brand);
+    int save(Brand brand);
 
     List<Brand> getBrandsByName(String name);
 

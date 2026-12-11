@@ -31,17 +31,13 @@ public class BrandServiceImpl implements BrandService {
     }
 
 
-    public void save(Brand brand) {
+    public int save(Brand brand) {
         if (brand == null) {
             log.info("brand is null");
-            return;
+            return 0;
         }
 
-        if (brandMapper.insertBrand(brand) > 0) {
-            log.info("save brand success");
-        } else {
-            log.info("save brand failure");
-        }
+        return brandMapper.insertBrand(brand);
     }
 
     public List<Brand> getBrandsByName(String name) {
