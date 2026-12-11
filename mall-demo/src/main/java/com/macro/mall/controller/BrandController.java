@@ -1,15 +1,19 @@
 package com.macro.mall.controller;
 
+import com.macro.mall.common.api.CommonPage;
+import com.macro.mall.common.api.CommonResult;
+import com.macro.mall.common.api.ResultCode;
 import com.macro.mall.dto.CreateBrandRequest;
 import com.macro.mall.model.Brand;
 import com.macro.mall.service.BrandService;
+import jakarta.validation.constraints.NotBlank;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Validated
 @RestController
 @RequestMapping("/brand")
 public class BrandController {
@@ -29,52 +33,55 @@ public class BrandController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Brand> getBrand(@PathVariable() Long id) {
+    public CommonResult<Brand> getBrand(@PathVariable() Long id) {
         Brand brand = brandService.getBrand(id);
         if (brand == null || brand.getId() == null) {
-            return ResponseEntity.notFound().build();
+            return CommonResult.failed("品牌不存在，请重新查询。");
         }
-        return ResponseEntity.ok(brand);
+        return CommonResult.success(brand);
     }
 
     @PostMapping("/create")
-    public ResponseEntity<Brand> createBrand(@RequestBody CreateBrandRequest request) {
-        if (request == null || StringUtils.isBlank(request.getName())) {
-            return ResponseEntity.badRequest().build();
-        }
+    public CommonResult<Brand> createBrand(@RequestBody CreateBrandRequest request) {
         Brand brand = new Brand();
         brand.setName(request.getName());
         if (brandService.save(brand) == 0) {
-            return ResponseEntity.badRequest().build();
+            return CommonResult.failed("创建品牌失败，请稍后重试。");
         }
-        return ResponseEntity.ok(brand);
+        return CommonResult.success(brand);
     }
 
     @PostMapping("/update/{id}")
-    public ResponseEntity<Brand> updateBrand(@PathVariable() Long id, @RequestBody CreateBrandRequest request) {
+    public CommonResult<Brand> updateBrand(@PathVariable() Long id, @RequestBody CreateBrandRequest request) {
         Brand brand = brandService.getBrand(id);
         if (brand == null || brand.getId() == null) {
-            return ResponseEntity.notFound().build();
-        }
-        if (request == null || StringUtils.isBlank(request.getName())) {
-            return ResponseEntity.badRequest().build();
+            return CommonResult.failed(ResultCode.VALIDATE_FAILED);
         }
         brand.setName(request.getName());
         if (brandService.updateBrand(brand) == 0) {
-            return ResponseEntity.badRequest().build();
+            return CommonResult.failed("更新失败，请稍后重试。");
         }
-        return ResponseEntity.ok(brand);
+        return CommonResult.success(brand);
     }
 
     @PostMapping("/delete/{id}")
-    public ResponseEntity<String> deleteBrand(@PathVariable Long id) {
+    public CommonResult<ResultCode> deleteBrand(@PathVariable @NotBlank( message = "品牌id不能为空") Long id) {
         Brand brand = brandService.getBrand(id);
         if (brand == null || brand.getId() == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("品牌不存在");
+            return CommonResult.failed(ResultCode.VALIDATE_FAILED);
         }
         if (brandService.deleteBrand(id) == 0) {
-            return ResponseEntity.badRequest().body("删除失败");
+            return CommonResult.failed("删除品牌失败，请稍后重试。");
         }
-        return ResponseEntity.ok("success");
+        return CommonResult.success(ResultCode.SUCCESS);
+    }
+
+    @RequestMapping(value = "/list", method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult<CommonPage<Brand>> getList(@RequestParam(value = "keyword", required = false) String keyword,
+                                                      @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum,
+                                                      @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize) {
+        List<Brand> brandList = brandService.getList(keyword, pageNum, pageSize);
+        return CommonResult.success(CommonPage.restPage(brandList));
     }
 }

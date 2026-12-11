@@ -17,4 +17,6 @@ public interface BrandService {
     int updateBrand(Brand brand);
 
     int deleteBrand(Long id);
+
+    List<Brand> getList(String keyword, Integer page, Integer pageSize);
 }

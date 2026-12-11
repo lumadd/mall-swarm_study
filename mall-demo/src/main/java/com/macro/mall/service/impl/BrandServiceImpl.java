@@ -1,10 +1,12 @@
 package com.macro.mall.service.impl;
 
+import com.github.pagehelper.PageHelper;
 import com.macro.mall.mapper.BrandMapper;
 import com.macro.mall.model.Brand;
 import com.macro.mall.service.BrandService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 
@@ -52,4 +54,8 @@ public class BrandServiceImpl implements BrandService {
         return brandMapper.deleteBrand(id);
     }
 
+    public List<Brand> getList(String keyword, Integer pageNum, Integer pageSize) {
+        PageHelper.startPage(pageNum, pageSize);
+        return brandMapper.selectAllByName(keyword);
+    }
 }
