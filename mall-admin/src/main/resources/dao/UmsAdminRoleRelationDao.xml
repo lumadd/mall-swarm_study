@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.macro.mall.dao.UmsAdminRoleRelationDao">
+    <!-- 批量新增回写主键支持 -->
+    <insert id="insertList">
+        INSERT INTO ums_admin_role_relation (admin_id, role_id) VALUES
+        <foreach collection="list" separator="," item="item" index="index">
+            (#{item.admin,jdbcType=BIGINT},
+            #{item.roleId,jdbcType=BIGINT})
+        </foreach>
+    </insert>
+
+    <select id="getRoleList" resultMap="com.macro.mall.mapper.UmsRoleMapper.BaseResultMap">
+        select r.*
+        from ums_admin_role_relation ar left join ums_role r on r.id = ar.role_id
+        where ar.admin_id = #{adminId,jdbcType=BIGINT}
+    </select>
+
+    <select id="getResourceList" resultType="com.macro.mall.model.UmsResource">
+        select
+            ur2.id id,
+            ur2.create_time createTime,
+            ur2.`name` `name`,
+            ur2.url url,
+            ur2.description description,
+            ur2.category_id categoryId
+        from ums_admin_role_relation uarr
+        left join ums_role ur on ur.id = uarr.role_id
+        left join ums_role_resource_relation urrr on urrr.role_id = ur.id
+        left join ums_resource ur2 on ur2.id = urrr.resource_id
+        where uarr.admin_id = #{adminId,jdbcType=BIGINT}
+        and ur2.id IS NOT NULL
+        group by ur2.id
+    </select>
+
+    <select id="getAdminIdList" resultType="java.lang.Long">
+        select distinct arr.admin_id
+        from ums_role_resource_relation urrr
+        left join ums_admin_role_relation arr on arr.role_id = urrr.role_id
+        where urrr.resource_id = #{resourceId,jdbcType=BIGINT}
+    </select>
+</mapper>

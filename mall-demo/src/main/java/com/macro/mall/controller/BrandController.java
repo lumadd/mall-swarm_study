@@ -6,7 +6,7 @@ import com.macro.mall.common.api.ResultCode;
 import com.macro.mall.dto.CreateBrandRequest;
 import com.macro.mall.model.Brand;
 import com.macro.mall.service.BrandService;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Min;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +42,7 @@ public class BrandController {
     }
 
     @PostMapping("/create")
-    public CommonResult<Brand> createBrand(@RequestBody CreateBrandRequest request) {
+    public CommonResult<Brand> createBrand(@Validated @RequestBody CreateBrandRequest request) {
         Brand brand = new Brand();
         brand.setName(request.getName());
         if (brandService.save(brand) == 0) {
@@ -52,7 +52,7 @@ public class BrandController {
     }
 
     @PostMapping("/update/{id}")
-    public CommonResult<Brand> updateBrand(@PathVariable() Long id, @RequestBody CreateBrandRequest request) {
+    public CommonResult<Brand> updateBrand(@PathVariable() Long id,@Validated @RequestBody CreateBrandRequest request) {
         Brand brand = brandService.getBrand(id);
         if (brand == null || brand.getId() == null) {
             return CommonResult.failed(ResultCode.VALIDATE_FAILED);
@@ -65,7 +65,7 @@ public class BrandController {
     }
 
     @PostMapping("/delete/{id}")
-    public CommonResult<ResultCode> deleteBrand(@PathVariable @NotBlank( message = "品牌id不能为空") Long id) {
+    public CommonResult<ResultCode> deleteBrand(@PathVariable @Min(value = 1L, message = "品牌id不能为空") Long id) {
         Brand brand = brandService.getBrand(id);
         if (brand == null || brand.getId() == null) {
             return CommonResult.failed(ResultCode.VALIDATE_FAILED);
