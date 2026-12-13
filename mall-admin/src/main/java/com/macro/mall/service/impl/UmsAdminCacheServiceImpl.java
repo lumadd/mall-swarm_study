@@ -37,6 +37,6 @@ public class UmsAdminCacheServiceImpl implements UmsAdminCacheService {
     @Override
     public void setAdmin(UmsAdmin admin) {
         String key = REDIS_DATABASE + ":" + REDIS_KEY_ADMIN + ":" + admin.getId();
-        redisService.set(key, admin);
+        redisService.set(key, admin, REDIS_EXPIRE);
     }
 }

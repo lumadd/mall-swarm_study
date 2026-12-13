@@ -1,4 +1,4 @@
-package com.macro.mall.dto;
+package com.macro.mall.common.dto;
 
 import lombok.*;
 

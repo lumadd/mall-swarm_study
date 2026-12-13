@@ -9,7 +9,7 @@ import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.dao.UmsAdminRoleRelationDao;
 import com.macro.mall.dto.UmsAdminParam;
 import com.macro.mall.dto.UpdateAdminPasswordParam;
-import com.macro.mall.dto.UserDto;
+import com.macro.mall.common.dto.UserDto;
 import com.macro.mall.mapper.UmsAdminLoginLogMapper;
 import com.macro.mall.mapper.UmsAdminMapper;
 import com.macro.mall.mapper.UmsAdminRoleRelationMapper;
@@ -153,6 +153,7 @@ public class UmsAdminServiceImpl implements UmsAdminService {
     public int update(Long id, UmsAdmin umsAdmin) {
         umsAdmin.setId(id);
         UmsAdmin rawAdmin = adminMapper.selectByPrimaryKey(id);
+        if (rawAdmin == null) return 0;
         if (rawAdmin.getPassword().equals(umsAdmin.getPassword())) {
             //与原加密密码相同的不需要修改
             umsAdmin.setPassword(null);
